@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Plagiarism Check — PlagiaCheck</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="navbar-brand" href="/">
+            <div class="brand-icon">🔍</div>
+            PlagiaCheck
+        </a>
+        <div class="navbar-links">
+            <a href="/internal">Internal Check</a>
+            <a href="/reference">Reference Check</a>
+            <a href="/ai-detect">AI Detection</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="page-header">
+            <h1>📂 Internal File Check</h1>
+            <p>Upload multiple documents to detect similarity between them.</p>
+        </div>
+
+        <div class="card">
+            <div class="section-label">📁 Upload Documents</div>
+            <form method="POST" enctype="multipart/form-data">
+                <label>Select files to compare (PDF, DOCX, TXT — minimum 2)</label>
+                <div class="file-upload-zone">
+                    <input type="file" name="file" multiple accept=".pdf,.docx,.txt" id="internalFiles">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text"><span class="file-label-text">Click to browse</span> or drag & drop files
+                    </div>
+                    <div class="upload-hint">Supports .pdf, .docx, .txt — select 2 or more files</div>
+                </div>
+
+                <div class="btn-row mt-6">
+                    <button type="submit" class="btn btn-primary">🔬 Analyse Files</button>
+                </div>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="result-box {% if '✅' in result %}success{% elif '⚠️' in result %}warning{% else %}info{% endif %}">
+            <h3>{{ result }}</h3>
+            {% if '✅' in result %}
+            <div class="btn-row">
+                <a href="{{ url_for('internal_map') }}" class="btn btn-secondary">📊 Overall Charts</a>
+                <a href="{{ url_for('internal_detail') }}" class="btn btn-secondary">📈 Detailed Charts</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+    </div>
+
+    <script>
+        // Show selected file names
+        document.getElementById('internalFiles').addEventListener('change', function () {
+            const zone = this.closest('.file-upload-zone');
+            const hint = zone.querySelector('.upload-hint');
+            const count = this.files.length;
+            hint.textContent = count > 0 ? count + ' file(s) selected' : 'Supports .pdf, .docx, .txt — select 2 or more files';
+        });
+    </script>
+
+</body>
+
+</html>

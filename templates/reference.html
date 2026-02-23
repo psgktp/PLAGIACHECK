@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reference Plagiarism Check — PlagiaCheck</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 24px 0;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .tab-row {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            background: var(--bg-page);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+            transition: all var(--transition);
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--accent-1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--text-secondary);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="navbar-brand" href="/">
+            <div class="brand-icon">🔍</div>
+            PlagiaCheck
+        </a>
+        <div class="navbar-links">
+            <a href="/internal">Internal Check</a>
+            <a href="/reference">Reference Check</a>
+            <a href="/ai-detect">AI Detection</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="page-header">
+            <h1>📚 Reference-Based Check</h1>
+            <p>Compare your documents or text against a library of reference files to detect plagiarism sources.</p>
+        </div>
+
+        <div class="card">
+            <form method="POST" enctype="multipart/form-data">
+
+                <!-- Tab selector for input method -->
+                <div class="section-label">📝 Content to Check</div>
+                <div class="tab-row">
+                    <button type="button" class="tab-btn active" onclick="switchTab('file-tab', this)">📄 Upload
+                        Files</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('text-tab', this)">✏️ Paste Text</button>
+                </div>
+
+                <!-- Tab: File Upload -->
+                <div class="tab-pane active" id="file-tab">
+                    <div class="file-upload-zone" style="margin-bottom:0;">
+                        <input type="file" name="check_files" multiple accept=".pdf,.docx,.txt" id="checkFiles">
+                        <div class="upload-icon">📝</div>
+                        <div class="upload-text"><span class="file-label-text">Click to browse</span> or drag & drop
+                        </div>
+                        <div class="upload-hint" id="checkHint">Your documents — the ones being checked</div>
+                    </div>
+                </div>
+
+                <!-- Tab: Paste Text -->
+                <div class="tab-pane" id="text-tab">
+                    <label>Paste your text below to compare against reference files</label>
+                    <textarea name="text" rows="6"
+                        placeholder="Paste your text here to check for plagiarism against reference documents..."></textarea>
+                </div>
+
+                <div class="or-divider">compare against</div>
+
+                <div class="section-label">📚 Reference Library</div>
+                <div class="file-upload-zone">
+                    <input type="file" name="reference_files" multiple accept=".pdf,.docx,.txt" id="refFiles">
+                    <div class="upload-icon">🗂️</div>
+                    <div class="upload-text"><span class="file-label-text">Click to browse</span> or drag & drop</div>
+                    <div class="upload-hint" id="refHint">Reference documents to compare against</div>
+                </div>
+
+                <div class="btn-row mt-6">
+                    <button type="submit" class="btn btn-primary">🔎 Check Plagiarism</button>
+                </div>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="result-box info">
+            <h3>{{ result }}</h3>
+
+            {% if matches %}
+            <ul class="match-list">
+                {% for match, color in matches %}
+                <li class="match-item {{ color }}">
+                    <span class="badge">
+                        {% if color == 'red' %}HIGH{% elif color == 'orange' %}MED{% else %}LOW{% endif %}
+                    </span>
+                    {{ match }}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted mt-4">No significant matches found.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+    </div>
+
+    <script>
+        function switchTab(tabId, btn) {
+            // Hide all panes, deactivate all buttons
+            document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.remove('active'); });
+            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            // Show selected pane, activate button
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function bindFileLabel(inputId, hintId, defaultText) {
+            document.getElementById(inputId).addEventListener('change', function () {
+                const hint = document.getElementById(hintId);
+                hint.textContent = this.files.length > 0
+                    ? this.files.length + ' file(s) selected'
+                    : defaultText;
+            });
+        }
+        bindFileLabel('checkFiles', 'checkHint', 'Your documents — the ones being checked');
+        bindFileLabel('refFiles', 'refHint', 'Reference documents to compare against');
+    </script>
+
+</body>
+
+</html>

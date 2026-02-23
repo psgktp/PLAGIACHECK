@@ -1,0 +1,345 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plagiarism Checker - Smart Document Analysis</title>
+  <meta name="description" content="Detect plagiarism across documents instantly using AI-powered similarity analysis.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* ── Animated Hero ── */
+    .hero-visual {
+      position: relative;
+      margin: 20px auto 0;
+      width: 260px;
+      height: 200px;
+    }
+
+    /* Floating document cards */
+    .float-doc {
+      position: absolute;
+      width: 64px;
+      height: 80px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      animation: floatDoc 4s ease-in-out infinite;
+    }
+
+    .float-doc::after {
+      content: '';
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border);
+    }
+
+    .float-doc:nth-child(1) {
+      left: 20px;
+      top: 30px;
+      animation-delay: 0s;
+      border-color: #c7d2fe;
+      background: linear-gradient(135deg, #eef2ff, #fff);
+    }
+
+    .float-doc:nth-child(2) {
+      left: 98px;
+      top: 8px;
+      animation-delay: 0.7s;
+      border-color: #a5f3fc;
+      background: linear-gradient(135deg, #ecfeff, #fff);
+    }
+
+    .float-doc:nth-child(3) {
+      right: 20px;
+      top: 30px;
+      animation-delay: 1.4s;
+      border-color: #fde68a;
+      background: linear-gradient(135deg, #fffbeb, #fff);
+    }
+
+    @keyframes floatDoc {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      25% {
+        transform: translateY(-10px) rotate(-2deg);
+      }
+
+      75% {
+        transform: translateY(-5px) rotate(1deg);
+      }
+    }
+
+    /* Scanning beam */
+    .scan-beam {
+      position: absolute;
+      left: 30px;
+      right: 30px;
+      top: 50%;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-1), var(--accent-2), transparent);
+      animation: scanBeam 2.5s ease-in-out infinite;
+      opacity: 0.7;
+    }
+
+    @keyframes scanBeam {
+      0% {
+        top: 20%;
+        opacity: 0;
+      }
+
+      20% {
+        opacity: 0.8;
+      }
+
+      80% {
+        opacity: 0.8;
+      }
+
+      100% {
+        top: 85%;
+        opacity: 0;
+      }
+    }
+
+    /* Connection lines */
+    .connect-lines {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .connect-lines .line {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-3));
+      opacity: 0;
+      border-radius: 1px;
+      animation: lineFlash 3s ease-in-out infinite;
+    }
+
+    .connect-lines .line:nth-child(1) {
+      top: 60px;
+      left: 84px;
+      width: 40px;
+      transform: rotate(10deg);
+      animation-delay: 0.5s;
+    }
+
+    .connect-lines .line:nth-child(2) {
+      top: 60px;
+      right: 84px;
+      width: 40px;
+      transform: rotate(-10deg);
+      animation-delay: 1.5s;
+    }
+
+    .connect-lines .line:nth-child(3) {
+      top: 110px;
+      left: 50%;
+      width: 80px;
+      transform: translateX(-50%);
+      animation-delay: 2.2s;
+    }
+
+    @keyframes lineFlash {
+
+      0%,
+      100% {
+        opacity: 0;
+      }
+
+      30%,
+      70% {
+        opacity: 0.5;
+      }
+    }
+
+    /* Shield icon in center */
+    .shield-center {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 20px rgba(79, 70, 229, 0.35);
+      animation: pulseShield 2s ease-in-out infinite;
+      color: #fff;
+    }
+
+    @keyframes pulseShield {
+
+      0%,
+      100% {
+        box-shadow: 0 4px 20px rgba(79, 70, 229, 0.35);
+        transform: translateX(-50%) scale(1);
+      }
+
+      50% {
+        box-shadow: 0 4px 30px rgba(79, 70, 229, 0.55);
+        transform: translateX(-50%) scale(1.05);
+      }
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 36px;
+      margin-top: 32px;
+      padding: 18px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-1);
+      display: block;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+
+    .stat-number .counter {
+      display: inline-block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a class="navbar-brand" href="/">
+      <div class="brand-icon">&#128269;</div>
+      PlagiaCheck
+    </a>
+    <div class="navbar-links">
+      <a href="/internal">Internal Check</a>
+      <a href="/reference">Reference Check</a>
+      <a href="/ai-detect">AI Detection</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <div class="hero">
+      <div class="badge-pill">&#10024; AI-Powered Similarity Detection</div>
+      <h1>Detect Plagiarism<br><span>With Confidence</span></h1>
+      <p>Upload documents or paste text and get instant similarity scores powered by TF-IDF cosine analysis.</p>
+
+      <!-- Animated visual -->
+      <div class="hero-visual">
+        <div class="float-doc">📄</div>
+        <div class="float-doc">📝</div>
+        <div class="float-doc">📋</div>
+        <div class="connect-lines">
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="line"></div>
+        </div>
+        <div class="scan-beam"></div>
+        <div class="shield-center">🛡️</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-number"><span class="counter" data-target="3">0</span></span>
+        <span class="stat-label">Analysis Modes</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number"><span class="counter" data-target="5">0</span>+</span>
+        <span class="stat-label">File Formats</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number"><span class="counter" data-target="100">0</span>%</span>
+        <span class="stat-label">Offline & Free</span>
+      </div>
+    </div>
+
+    <div class="feature-grid" style="margin-top:30px;">
+      <a href="/internal" class="feature-card">
+        <div class="icon-wrap violet">&#128194;</div>
+        <h3>Internal File Check</h3>
+        <p>Compare multiple documents against each other to find cross-document similarities.</p>
+        <div class="arrow">Get started &#8594;</div>
+      </a>
+
+      <a href="/reference" class="feature-card">
+        <div class="icon-wrap cyan">&#128218;</div>
+        <h3>Reference Check</h3>
+        <p>Compare documents or text against a curated reference library for source attribution.</p>
+        <div class="arrow">Get started &#8594;</div>
+      </a>
+
+      <a href="/ai-detect" class="feature-card">
+        <div class="icon-wrap cyan">&#129302;</div>
+        <h3>AI Content Detection</h3>
+        <p>Detect AI-generated text using linguistic analysis — perplexity, burstiness, and vocabulary metrics.</p>
+        <div class="arrow">Get started &#8594;</div>
+      </a>
+
+      <div class="feature-card" style="cursor:default;">
+        <div class="icon-wrap amber">&#128202;</div>
+        <h3>Visual Reports</h3>
+        <p>Interactive charts and heatmaps show per-file similarity scores at a glance.</p>
+        <div class="arrow" style="color:var(--text-muted);">Included free</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Animated counters
+    document.querySelectorAll('.counter').forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-target'));
+      var step = Math.ceil(target / 40);
+      var current = 0;
+      var timer = setInterval(function () {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = current;
+      }, 40);
+    });
+  </script>
+
+</body>
+
+</html>

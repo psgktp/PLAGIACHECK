@@ -1,0 +1,39 @@
+{
+    "summary": {
+        "24CS025_Internship.pdf": 99.05,
+        "24CS073_INTERN_REPORT.pdf": 99.07,
+        "intern-report.docx": 98.16
+    },
+    "details": {
+        "24CS025_Internship.pdf": [
+            {
+                "file": "24CS073_INTERN_REPORT.pdf",
+                "percent": 99.96
+            },
+            {
+                "file": "intern-report.docx",
+                "percent": 98.14
+            }
+        ],
+        "24CS073_INTERN_REPORT.pdf": [
+            {
+                "file": "24CS025_Internship.pdf",
+                "percent": 99.96
+            },
+            {
+                "file": "intern-report.docx",
+                "percent": 98.19
+            }
+        ],
+        "intern-report.docx": [
+            {
+                "file": "24CS025_Internship.pdf",
+                "percent": 98.14
+            },
+            {
+                "file": "24CS073_INTERN_REPORT.pdf",
+                "percent": 98.19
+            }
+        ]
+    }
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text vs Files — PlagiaCheck</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="navbar-brand" href="/">
+            <div class="brand-icon">🔍</div>
+            PlagiaCheck
+        </a>
+        <div class="navbar-links">
+            <a href="/internal">Internal Check</a>
+            <a href="/reference">Reference Check</a>
+            <a href="/ai-detect">AI Detection</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="page-header">
+            <h1>📝 Text vs Uploaded Files</h1>
+            <p>Compare your pasted text against a set of uploaded documents.</p>
+        </div>
+
+        <div class="card">
+            <form action="/internal_text" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="text" value="{{ input_text }}">
+
+                <div class="section-label">📚 Upload Comparison Files</div>
+                <div class="file-upload-zone">
+                    <input type="file" name="files" multiple accept=".pdf,.docx,.txt" id="textFiles">
+                    <div class="upload-icon">🗂️</div>
+                    <div class="upload-text"><span class="file-label-text">Click to browse</span> or drag & drop</div>
+                    <div class="upload-hint" id="fileHint">PDF, DOCX, or TXT files to compare against your text</div>
+                </div>
+
+                <div class="btn-row mt-6">
+                    <button type="submit" class="btn btn-primary">🔍 Check Plagiarism</button>
+                </div>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="result-box info">
+            <h3>{{ result }}</h3>
+            {% if matches %}
+            <ul class="match-list">
+                {% for match, color in matches %}
+                <li class="match-item {{ color }}">
+                    <span class="badge">
+                        {% if color == 'red' %}HIGH{% elif color == 'orange' %}MED{% else %}LOW{% endif %}
+                    </span>
+                    {{ match }}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted mt-4">No significant matches found.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+    </div>
+
+    <script>
+        document.getElementById('textFiles').addEventListener('change', function () {
+            const hint = document.getElementById('fileHint');
+            hint.textContent = this.files.length > 0
+                ? this.files.length + ' file(s) selected'
+                : 'PDF, DOCX, or TXT files to compare against your text';
+        });
+    </script>
+
+</body>
+
+</html>
