@@ -3,9 +3,12 @@ import io
 import json
 import math
 import re
+import uuid
+import time
+import threading
 from collections import Counter
 from io import BytesIO
-from datetime import datetime
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
 
 # Load environment variables from .env
@@ -71,6 +74,7 @@ db = client["plag_check"]
 fs = gridfs.GridFS(db)
 results_collection = db["results"]
 uploads_collection = db["uploads"]   # metadata about uploaded files
+sessions_collection = db["sessions"] # tracks session activity timestamps
 
 # Keep local folders as fallback / temp workspace
 UPLOAD_FOLDER = "/tmp/uploads" if os.getenv("VERCEL") == "1" else "uploads"
@@ -80,6 +84,43 @@ REFERENCE_FOLDER = "/tmp/references" if os.getenv("VERCEL") == "1" else "referen
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(RESULT_FOLDER, exist_ok=True)
 os.makedirs(REFERENCE_FOLDER, exist_ok=True)
+
+# ---------- SESSION MANAGEMENT ----------
+
+SESSION_TIMEOUT_MINUTES = 5
+
+def get_sid():
+    """Return the current session's unique ID."""
+    return session.get("sid", "unknown")
+
+def cleanup_session_data(sid):
+    """Delete ALL MongoDB data for a given session ID."""
+    try:
+        for f in fs.find({"session_id": sid}):
+            fs.delete(f._id)
+        uploads_collection.delete_many({"session_id": sid})
+        results_collection.delete_many({"session_id": sid})
+        sessions_collection.delete_one({"sid": sid})
+    except Exception as e:
+        print(f"cleanup_session_data error for {sid[:8]}: {e}")
+
+def _background_cleanup():
+    """Daemon thread: every 60 s, purge sessions idle for > SESSION_TIMEOUT_MINUTES."""
+    while True:
+        try:
+            cutoff = datetime.now() - timedelta(minutes=SESSION_TIMEOUT_MINUTES)
+            expired = list(sessions_collection.find({"last_activity": {"$lt": cutoff}}))
+            for sess in expired:
+                print(f"\U0001f9f9 Auto-cleaning idle session: {sess['sid'][:8]}...")
+                cleanup_session_data(sess["sid"])
+        except Exception as e:
+            print(f"Background cleanup error: {e}")
+        time.sleep(60)
+
+# Start background cleanup daemon (dies automatically when Flask exits)
+_cleanup_thread = threading.Thread(target=_background_cleanup, daemon=True)
+_cleanup_thread.start()
+print("\u23f1\ufe0f  Session cleanup thread started (idle timeout: 5 min)")
 
 # ---------- UTILITIES ----------
 
@@ -149,11 +190,14 @@ def compute_similarity_matrix(texts):
 
 def save_file_to_mongo(file_obj, category="upload"):
     """Save an uploaded file to MongoDB GridFS and return (gridfs_id, filename, text)."""
+    sid = get_sid()
     filename = secure_filename(file_obj.filename)
     file_bytes = file_obj.read()
 
-    # Overwrite if file with same name and category exists
-    existing_meta = uploads_collection.find_one({"filename": filename, "category": category})
+    # Overwrite if file with same name, category, AND session exists
+    existing_meta = uploads_collection.find_one({
+        "filename": filename, "category": category, "session_id": sid
+    })
     if existing_meta:
         try:
             fs.delete(existing_meta["gridfs_id"])
@@ -161,19 +205,21 @@ def save_file_to_mongo(file_obj, category="upload"):
             pass
         uploads_collection.delete_one({"_id": existing_meta["_id"]})
 
-    # Store in GridFS
+    # Store in GridFS — tagged with session_id
     gridfs_id = fs.put(
         file_bytes,
         filename=filename,
         category=category,
+        session_id=sid,
         upload_date=datetime.now()
     )
 
-    # Store metadata
+    # Store metadata — tagged with session_id
     uploads_collection.insert_one({
         "gridfs_id": gridfs_id,
         "filename": filename,
         "category": category,
+        "session_id": sid,
         "upload_date": datetime.now(),
         "size_bytes": len(file_bytes)
     })
@@ -182,18 +228,19 @@ def save_file_to_mongo(file_obj, category="upload"):
     return gridfs_id, filename, text
 
 def save_results_to_mongo(results_data, result_type="internal"):
-    """Save analysis results to MongoDB."""
+    """Save analysis results to MongoDB, scoped to the current session."""
     doc = {
         "type": result_type,
         "data": results_data,
+        "session_id": get_sid(),
         "created_at": datetime.now()
     }
     results_collection.insert_one(doc)
 
 def get_latest_results(result_type="internal"):
-    """Get the most recent result from MongoDB."""
+    """Get the most recent result from MongoDB for the current session."""
     result = results_collection.find_one(
-        {"type": result_type},
+        {"type": result_type, "session_id": get_sid()},
         sort=[("created_at", -1)]
     )
     if result:
@@ -605,19 +652,35 @@ def detect_ai_text(text):
     }
 
 
+# ---------- BEFORE REQUEST HOOK ----------
+
+@app.before_request
+def ensure_session_id():
+    """Assign a unique session ID to every visitor and record their activity."""
+    if "sid" not in session:
+        session["sid"] = uuid.uuid4().hex
+        session.permanent = True
+    sid = session["sid"]
+    try:
+        sessions_collection.update_one(
+            {"sid": sid},
+            {"$set": {"last_activity": datetime.now()}},
+            upsert=True
+        )
+    except Exception:
+        pass
+
 # ---------- ROUTES ----------
 
 @app.route("/")
 def index():
     try:
-        # Clear MongoDB collections to keep free storage empty
-        db["fs.files"].delete_many({})
-        db["fs.chunks"].delete_many({})
-        results_collection.delete_many({})
-        uploads_collection.delete_many({})
+        sid = session.get("sid")
+        if sid:
+            cleanup_session_data(sid)
         session.clear()
     except Exception as e:
-        print(f"Error clearing database: {e}")
+        print(f"Error clearing session data: {e}")
     return render_template("index.html")
 
 # ---------- INTERNAL CHECK ----------
@@ -1052,13 +1115,10 @@ def download_report():
 
 @app.route("/reset", methods=["POST"])
 def reset():
+    sid = session.get("sid")
+    if sid:
+        cleanup_session_data(sid)
     session.pop("internal_results", None)
-    # Clear MongoDB results
-    results_collection.delete_many({})
-    uploads_collection.delete_many({})
-    # Clear GridFS
-    for f in fs.find():
-        fs.delete(f._id)
     return redirect("/")
 
 # ---------- RUN ----------
