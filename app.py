@@ -566,6 +566,15 @@ def detect_ai_text(text):
 
 @app.route("/")
 def index():
+    try:
+        # Clear MongoDB collections to keep free storage empty
+        db["fs.files"].delete_many({})
+        db["fs.chunks"].delete_many({})
+        results_collection.delete_many({})
+        uploads_collection.delete_many({})
+        session.clear()
+    except Exception as e:
+        print(f"Error clearing database: {e}")
     return render_template("index.html")
 
 # ---------- INTERNAL CHECK ----------
