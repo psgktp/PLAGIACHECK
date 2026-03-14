@@ -731,7 +731,8 @@ def internal():
                         "percent": percent
                     })
 
-            summary[names[i]] = round(total / count, 2)
+            # Use max (highest) match — not average — so summary matches detail view
+            summary[names[i]] = max((d["percent"] for d in file_details), default=0.0)
             details[names[i]] = file_details
 
         results_data = {
