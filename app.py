@@ -22,7 +22,7 @@ try:
 
     if _ACTIVE_KEY:
         genai.configure(api_key=_ACTIVE_KEY)
-        _GEMINI_MODEL = genai.GenerativeModel("gemini-flash-latest")
+        _GEMINI_MODEL = genai.GenerativeModel("gemini-2.5-flash")
         _GEMINI_AVAILABLE = True
     else:
         _GEMINI_AVAILABLE = False
@@ -30,9 +30,7 @@ except Exception:
     _GEMINI_AVAILABLE = False
 from flask import Flask, render_template, request, session, redirect, Response
 from werkzeug.utils import secure_filename
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
-import fitz
+import pypdf
 import docx
 from pymongo import MongoClient
 import gridfs
@@ -93,10 +91,12 @@ def extract_text_from_bytes(file_bytes, filename):
     elif ext == ".docx":
         return "\n".join(p.text for p in docx.Document(io.BytesIO(file_bytes)).paragraphs)
     elif ext == ".pdf":
-        pdf = fitz.open(stream=file_bytes, filetype="pdf")
-        text = "\n".join(page.get_text() for page in pdf)
-        pdf.close()
-        return text
+        try:
+            reader = pypdf.PdfReader(io.BytesIO(file_bytes))
+            return "\n".join(page.extract_text() or "" for page in reader.pages)
+        except Exception as e:
+            print(f"Error reading PDF: {e}")
+            return ""
     return ""
 
 def extract_text(filepath):
@@ -107,16 +107,59 @@ def extract_text(filepath):
     elif ext == ".docx":
         return "\n".join(p.text for p in docx.Document(filepath).paragraphs)
     elif ext == ".pdf":
-        return "\n".join(page.get_text() for page in fitz.open(filepath))
+        try:
+            reader = pypdf.PdfReader(filepath)
+            return "\n".join(page.extract_text() or "" for page in reader.pages)
+        except Exception:
+            return ""
     return ""
 
 def preprocess(text):
     return text.lower().strip()
 
+def compute_similarity_matrix(texts):
+    """Pure Python implementation of TF-IDF and Cosine Similarity."""
+    if not texts: return []
+    tokenized = [re.findall(r'(?u)\b\w\w+\b', t.lower()) for t in texts]
+    num_docs = len(texts)
+    df = Counter()
+    for tokens in tokenized:
+        for w in set(tokens): df[w] += 1
+    idf = {w: math.log((1 + num_docs) / (1 + c)) + 1 for w, c in df.items()}
+    tfidf_docs = []
+    for tokens in tokenized:
+        tf = Counter(tokens)
+        vec = {w: c * idf[w] for w, c in tf.items()}
+        norm = math.sqrt(sum(v**2 for v in vec.values()))
+        if norm > 0: vec = {w: v / norm for w, v in vec.items()}
+        tfidf_docs.append(vec)
+    sim_matrix = []
+    for i in range(num_docs):
+        row = []
+        for j in range(num_docs):
+            if i == j:
+                row.append(1.0)
+            else:
+                d1, d2 = tfidf_docs[i], tfidf_docs[j]
+                if len(d1) < len(d2): dot = sum(v * d2.get(w, 0) for w, v in d1.items())
+                else: dot = sum(v * d1.get(w, 0) for w, v in d2.items())
+                row.append(min(max(dot, 0.0), 1.0))
+        sim_matrix.append(row)
+    return sim_matrix
+
 def save_file_to_mongo(file_obj, category="upload"):
     """Save an uploaded file to MongoDB GridFS and return (gridfs_id, filename, text)."""
     filename = secure_filename(file_obj.filename)
     file_bytes = file_obj.read()
+
+    # Overwrite if file with same name and category exists
+    existing_meta = uploads_collection.find_one({"filename": filename, "category": category})
+    if existing_meta:
+        try:
+            fs.delete(existing_meta["gridfs_id"])
+        except Exception:
+            pass
+        uploads_collection.delete_one({"_id": existing_meta["_id"]})
 
     # Store in GridFS
     gridfs_id = fs.put(
@@ -605,8 +648,7 @@ def internal():
             result = "⚠️ Provide at least two inputs (text or files)."
             return render_template("internal.html", result=result)
 
-        tfidf = TfidfVectorizer().fit_transform(texts)
-        sim = cosine_similarity(tfidf)
+        sim = compute_similarity_matrix(texts)
 
         summary = {}
         details = {}
@@ -683,10 +725,8 @@ def reference():
             result = "🔎 Plagiarism Check Against Reference Files"
 
             for chk_name, chk_text in check_docs:
-                tfidf = TfidfVectorizer().fit_transform(
-                    [chk_text] + ref_texts
-                )
-                scores = cosine_similarity(tfidf[0:1], tfidf[1:]).flatten()
+                sim = compute_similarity_matrix([chk_text] + ref_texts)
+                scores = sim[0][1:]
 
                 for i, score in enumerate(scores):
                     percent = round(score * 100, 2)
