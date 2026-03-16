@@ -18,7 +18,7 @@ load_dotenv()
 try:
     import google.generativeai as genai
     _GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
-    _GEMINI_FALLBACK_KEY = os.getenv("GEMINI_FALLBACK_KEY", "AIzaSyDPfh3fDMI6PcQ9PbeXwh1GpYlPqd8133g")
+    _GEMINI_FALLBACK_KEY = os.getenv("GEMINI_FALLBACK_KEY", "")
     
     # Use primary if available, otherwise switch to fallback
     _ACTIVE_KEY = _GEMINI_KEY if _GEMINI_KEY else _GEMINI_FALLBACK_KEY
