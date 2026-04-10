@@ -306,7 +306,7 @@
 
         {# ── Gemini Analysis Card (loaded async) ── #}
         {% if gemini_available %}
-        <div class="card" id="gemini-card" data-hscore="{{ result.heuristic_score if result and not result.error else 50 }}" style="margin-top: 24px; border-left: 4px solid #4f46e5;">
+        <div class="card" id="gemini-card" style="margin-top: 24px; border-left: 4px solid #4f46e5;">
             <div class="section-label" style="color:#4f46e5;"><i class="fas fa-robot"></i> Gemini AI Analysis
                 <span
                     style="float:right; font-size:0.7rem; background:#eef2ff; color:#4f46e5; padding:3px 10px; border-radius:999px; font-weight:700; letter-spacing:0.05em;"><i class="fas fa-wand-magic-sparkles"></i>
@@ -356,7 +356,7 @@
             const card = document.getElementById('gemini-card');
             if (!card) return;
 
-            const hScore = parseInt(card.dataset.hscore, 10) || 50;
+            const hScore = {{ result.heuristic_score if result and not result.error else 50 }};
 
         fetch('/ai-detect/gemini-async', {
             method: 'POST',
