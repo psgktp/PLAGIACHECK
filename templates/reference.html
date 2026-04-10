@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reference Plagiarism Check — PlagiaCheck</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         .or-divider {
             display: flex;
@@ -76,7 +75,7 @@
 
     <nav class="navbar">
         <a class="navbar-brand" href="/">
-            <div class="brand-icon"><i class="fas fa-search"></i></div>
+            <div class="brand-icon">🔍</div>
             PlagiaCheck
         </a>
         <div class="navbar-links">
@@ -89,7 +88,7 @@
     <div class="container">
 
         <div class="page-header">
-            <h1><i class="fas fa-book-open"></i> Reference-Based Check</h1>
+            <h1>📚 Reference-Based Check</h1>
             <p>Compare your documents or text against a library of reference files to detect plagiarism sources.</p>
         </div>
 
@@ -97,17 +96,18 @@
             <form method="POST" enctype="multipart/form-data">
 
                 <!-- Tab selector for input method -->
-                <div class="section-label"><i class="fas fa-pen-to-square"></i> Content to Check</div>
+                <div class="section-label">📝 Content to Check</div>
                 <div class="tab-row">
-                    <button type="button" class="tab-btn active" onclick="switchTab('file-tab', this)"><i class="fas fa-upload"></i> Upload Files</button>
-                    <button type="button" class="tab-btn" onclick="switchTab('text-tab', this)"><i class="fas fa-keyboard"></i> Paste Text</button>
+                    <button type="button" class="tab-btn active" onclick="switchTab('file-tab', this)">📄 Upload
+                        Files</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('text-tab', this)">✏️ Paste Text</button>
                 </div>
 
                 <!-- Tab: File Upload -->
                 <div class="tab-pane active" id="file-tab">
                     <div class="file-upload-zone" style="margin-bottom:0;">
                         <input type="file" name="check_files" multiple accept=".pdf,.docx,.txt" id="checkFiles">
-                        <div class="upload-icon"><i class="fas fa-file-arrow-up"></i></div>
+                        <div class="upload-icon">📝</div>
                         <div class="upload-text"><span class="file-label-text">Click to browse</span> or drag & drop
                         </div>
                         <div class="upload-hint" id="checkHint">Your documents — the ones being checked</div>
@@ -123,16 +123,16 @@
 
                 <div class="or-divider">compare against</div>
 
-                <div class="section-label"><i class="fas fa-books"></i> Reference Library</div>
+                <div class="section-label">📚 Reference Library</div>
                 <div class="file-upload-zone">
                     <input type="file" name="reference_files" multiple accept=".pdf,.docx,.txt" id="refFiles">
-                    <div class="upload-icon"><i class="fas fa-archive"></i></div>
+                    <div class="upload-icon">🗂️</div>
                     <div class="upload-text"><span class="file-label-text">Click to browse</span> or drag & drop</div>
                     <div class="upload-hint" id="refHint">Reference documents to compare against</div>
                 </div>
 
                 <div class="btn-row mt-6">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-magnifying-glass"></i> Check Plagiarism</button>
+                    <button type="submit" class="btn btn-primary">🔎 Check Plagiarism</button>
                 </div>
             </form>
         </div>

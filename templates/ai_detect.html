@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Content Detection — PlagiaCheck</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         /* AI Detection specific styles */
         .gauge-container {
@@ -256,7 +255,7 @@
 
     <nav class="navbar">
         <a class="navbar-brand" href="/">
-            <div class="brand-icon"><i class="fas fa-search"></i></div>
+            <div class="brand-icon">🔍</div>
             PlagiaCheck
         </a>
         <div class="navbar-links">
@@ -269,12 +268,12 @@
     <div class="container">
 
         <div class="page-header">
-            <h1><i class="fas fa-robot"></i> AI Content Detection</h1>
+            <h1>🤖 AI Content Detection</h1>
             <p>Analyse text to determine if it was written by AI or a human using linguistic heuristics.</p>
         </div>
 
         <div class="card">
-            <div class="section-label"><i class="fas fa-pen-nib"></i> Provide Text</div>
+            <div class="section-label">📝 Provide Text</div>
             <form method="POST" enctype="multipart/form-data">
                 <label>Paste text or upload a document for AI analysis</label>
                 <textarea name="text" rows="6"
@@ -285,14 +284,14 @@
                 <label>Or upload a file</label>
                 <div class="file-upload-zone">
                     <input type="file" name="file" accept=".pdf,.docx,.txt" id="aiFile">
-                    <div class="upload-icon"><i class="fas fa-file-arrow-up"></i></div>
+                    <div class="upload-icon">📄</div>
                     <div class="upload-text"><span class="file-label-text">Click to browse</span> or drag & drop
                     </div>
                     <div class="upload-hint">Supports .pdf, .docx, .txt</div>
                 </div>
 
                 <div class="btn-row mt-6">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-brain"></i> Detect AI Content</button>
+                    <button type="submit" class="btn btn-primary">🤖 Detect AI Content</button>
                 </div>
             </form>
         </div>
@@ -307,14 +306,14 @@
         {# ── Gemini Analysis Card (loaded async) ── #}
         {% if gemini_available %}
         <div class="card" id="gemini-card" style="margin-top: 24px; border-left: 4px solid #4f46e5;">
-            <div class="section-label" style="color:#4f46e5;"><i class="fas fa-robot"></i> Gemini AI Analysis
+            <div class="section-label" style="color:#4f46e5;">🤖 Gemini AI Analysis
                 <span
-                    style="float:right; font-size:0.7rem; background:#eef2ff; color:#4f46e5; padding:3px 10px; border-radius:999px; font-weight:700; letter-spacing:0.05em;"><i class="fas fa-wand-magic-sparkles"></i>
+                    style="float:right; font-size:0.7rem; background:#eef2ff; color:#4f46e5; padding:3px 10px; border-radius:999px; font-weight:700; letter-spacing:0.05em;">✨
                     Powered by Gemini</span>
             </div>
             <!-- Loading state -->
             <div id="gemini-loading" style="text-align:center; padding:24px; color:var(--text-muted);">
-                <div style="font-size:1.5rem; margin-bottom:8px;"><i class="fas fa-spinner fa-spin"></i></div>
+                <div style="font-size:1.5rem; margin-bottom:8px;">⏳</div>
                 <div style="font-size:0.85rem; font-weight:600;">Gemini is analyzing your text...</div>
                 <div style="font-size:0.75rem; margin-top:4px;">This usually takes 2–4 seconds</div>
             </div>
@@ -333,7 +332,7 @@
                 <div id="g-highlights-wrap" style="margin-top:14px; display:none;">
                     <div
                         style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:8px;">
-                        <i class="fas fa-flag"></i> AI Indicator Phrases</div>
+                        🚩 AI Indicator Phrases</div>
                     <div id="g-highlights" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
                 </div>
                 <div id="g-footer"
@@ -343,7 +342,7 @@
             <!-- Error state -->
             <div id="gemini-error"
                 style="display:none; text-align:center; padding:16px; color:#dc2626; font-size:0.85rem;">
-                <i class="fas fa-triangle-exclamation"></i> Could not reach Gemini. Showing heuristic results only.
+                ⚠️ Could not reach Gemini. Showing heuristic results only.
             </div>
         </div>
         {% endif %}
@@ -382,7 +381,7 @@
                     gaugeFill.setAttribute('stroke', c);
                 }
                 if (verdictBadge) {
-                    verdictBadge.textContent = (data.verdict_color === 'red' ? '⚠' : data.verdict_color === 'orange' ? '●' : '✓') + ' ' + data.verdict;
+                    verdictBadge.textContent = (data.verdict_color === 'red' ? '⚠️' : data.verdict_color === 'orange' ? '🔶' : '✅') + ' ' + data.verdict;
                     verdictBadge.className = 'verdict-badge ' + data.verdict_color;
                 }
 
@@ -391,7 +390,7 @@
                 document.getElementById('g-score').style.color = c;
                 document.getElementById('g-verdict').textContent = g.verdict;
                 document.getElementById('g-verdict').style.color = c;
-                document.getElementById('g-explanation').textContent = '» ' + g.explanation;
+                document.getElementById('g-explanation').textContent = '💬 ' + g.explanation;
                 if (g.highlights && g.highlights.length > 0) {
                     const wrap = document.getElementById('g-highlights-wrap');
                     const container = document.getElementById('g-highlights');
