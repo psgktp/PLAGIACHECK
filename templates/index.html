@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -7,6 +7,7 @@
   <title>Plagiarism Checker - Smart Document Analysis</title>
   <meta name="description" content="Detect plagiarism across documents instantly using AI-powered similarity analysis.">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     /* ── Animated Hero ── */
     .hero-visual {
@@ -246,7 +247,7 @@
 
   <nav class="navbar">
     <a class="navbar-brand" href="/">
-      <div class="brand-icon">&#128269;</div>
+      <div class="brand-icon"><i class="fas fa-search"></i></div>
       PlagiaCheck
     </a>
     <div class="navbar-links">
@@ -259,22 +260,22 @@
   <div class="container">
 
     <div class="hero">
-      <div class="badge-pill">&#10024; AI-Powered Similarity Detection</div>
+      <div class="badge-pill"><i class="fas fa-wand-magic-sparkles"></i> AI-Powered Similarity Detection</div>
       <h1>Detect Plagiarism<br><span>With Confidence</span></h1>
       <p>Upload documents or paste text and get instant similarity scores powered by TF-IDF cosine analysis.</p>
 
       <!-- Animated visual -->
       <div class="hero-visual">
-        <div class="float-doc">📄</div>
-        <div class="float-doc">📝</div>
-        <div class="float-doc">📋</div>
+        <div class="float-doc"><i class="fas fa-file-alt"></i></div>
+        <div class="float-doc"><i class="fas fa-pen-to-square"></i></div>
+        <div class="float-doc"><i class="fas fa-clipboard-list"></i></div>
         <div class="connect-lines">
           <div class="line"></div>
           <div class="line"></div>
           <div class="line"></div>
         </div>
         <div class="scan-beam"></div>
-        <div class="shield-center">🛡️</div>
+        <div class="shield-center"><i class="fas fa-shield-halved"></i></div>
       </div>
     </div>
 
@@ -296,28 +297,28 @@
 
     <div class="feature-grid" style="margin-top:30px;">
       <a href="/internal" class="feature-card">
-        <div class="icon-wrap violet">&#128194;</div>
+        <div class="icon-wrap violet"><i class="fas fa-folder-open"></i></div>
         <h3>Internal File Check</h3>
         <p>Compare multiple documents against each other to find cross-document similarities.</p>
         <div class="arrow">Get started &#8594;</div>
       </a>
 
       <a href="/reference" class="feature-card">
-        <div class="icon-wrap cyan">&#128218;</div>
+        <div class="icon-wrap cyan"><i class="fas fa-book-open"></i></div>
         <h3>Reference Check</h3>
         <p>Compare documents or text against a curated reference library for source attribution.</p>
         <div class="arrow">Get started &#8594;</div>
       </a>
 
       <a href="/ai-detect" class="feature-card">
-        <div class="icon-wrap cyan">&#129302;</div>
+        <div class="icon-wrap cyan"><i class="fas fa-robot"></i></div>
         <h3>AI Content Detection</h3>
         <p>Detect AI-generated text using linguistic analysis — perplexity, burstiness, and vocabulary metrics.</p>
         <div class="arrow">Get started &#8594;</div>
       </a>
 
       <div class="feature-card" style="cursor:default;">
-        <div class="icon-wrap amber">&#128202;</div>
+        <div class="icon-wrap amber"><i class="fas fa-chart-line"></i></div>
         <h3>Visual Reports</h3>
         <p>Interactive charts and heatmaps show per-file similarity scores at a glance.</p>
         <div class="arrow" style="color:var(--text-muted);">Included free</div>
